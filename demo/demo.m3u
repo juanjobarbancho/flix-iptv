@@ -1,0 +1,17 @@
+#EXTM3U
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/wide_bbb.jpg" group-title="Canales de demostración",Big Buck Bunny 24h
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/wide_tos.jpg" group-title="Canales de demostración",Tears of Steel 24h
+https://test-streams.mux.dev/tos_ismc/main.m3u8
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/sintel.jpg" group-title="Películas abiertas",Sintel
+https://download.blender.org/durian/movies/Sintel.2010.1080p.mkv
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/tos.jpg" group-title="Películas abiertas",Tears of Steel
+https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/ed.jpg" group-title="Películas abiertas",Elephants Dream
+https://download.blender.org/ED/ED_1024.avi
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/cycles.jpg" group-title="Cortos y demos",Cycles Demo Reel 2015
+https://download.blender.org/demo/movies/Cycles_Demoreel_2015.mov
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/reel.jpg" group-title="Cortos y demos",Blender Reel 2013
+https://download.blender.org/demo/movies/Blender_reel_2013.mov
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/wide_sintel.jpg" group-title="Cortos y demos",Sintel (tráiler)
+https://download.blender.org/durian/trailer/sintel_trailer-720p.mp4
