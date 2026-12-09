@@ -1,17 +1,27 @@
 #EXTM3U
-#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/wide_bbb.jpg" group-title="Canales de demostración",Big Buck Bunny 24h
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/ch_bunny.png" group-title="Animación",Bunny TV
 https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
-#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/wide_tos.jpg" group-title="Canales de demostración",Tears of Steel 24h
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/ch_steel.png" group-title="Cine abierto",Steel 4K
 https://test-streams.mux.dev/tos_ismc/main.m3u8
-#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/sintel.jpg" group-title="Películas abiertas",Sintel
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/ch_cine.png" group-title="Cine abierto",Cine Abierto
+https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/ch_live.png" group-title="En directo",Live 24/7
+https://demo.unified-streaming.com/k8s/live/stable/live.isml/.m3u8
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/ch_atmos.png" group-title="Pruebas técnicas",Atmos Demo
+https://devstreaming-cdn.apple.com/videos/streaming/examples/adv_dv_atmos/main.m3u8
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/ch_bipbop.png" group-title="Pruebas técnicas",BipBop HD
+https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/ch_bipbop2.png" group-title="Pruebas técnicas",BipBop 16:9
+https://devstreaming-cdn.apple.com/videos/streaming/examples/bipbop_16x9/bipbop_16x9_variant.m3u8
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/ch_mux.png" group-title="Pruebas técnicas",Mux Test
+https://test-streams.mux.dev/test_001/stream.m3u8
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/sintel.jpg" group-title="Películas abiertas",Sintel (2010)
 https://download.blender.org/durian/movies/Sintel.2010.1080p.mkv
-#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/tos.jpg" group-title="Películas abiertas",Tears of Steel
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/tos.jpg" group-title="Películas abiertas",Tears of Steel (2012)
 https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov
-#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/ed.jpg" group-title="Películas abiertas",Elephants Dream
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/ed.jpg" group-title="Películas abiertas",Elephants Dream (2006)
 https://download.blender.org/ED/ED_1024.avi
-#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/cycles.jpg" group-title="Cortos y demos",Cycles Demo Reel 2015
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/cycles.jpg" group-title="Cortos y demos",Cycles Demo Reel (2015)
 https://download.blender.org/demo/movies/Cycles_Demoreel_2015.mov
-#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/reel.jpg" group-title="Cortos y demos",Blender Reel 2013
+#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/reel.jpg" group-title="Cortos y demos",Blender Reel (2013)
 https://download.blender.org/demo/movies/Blender_reel_2013.mov
-#EXTINF:-1 tvg-logo="https://juanjobarbancho.github.io/flix-iptv/demo/wide_sintel.jpg" group-title="Cortos y demos",Sintel (tráiler)
-https://download.blender.org/durian/trailer/sintel_trailer-720p.mp4
