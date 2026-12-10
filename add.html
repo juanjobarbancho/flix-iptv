@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
+<title>Flix IPTV · Añadir lista</title><link rel="stylesheet" href="style.css"><script src="lang.js"></script>
+<style>
+form,#xt,#m3{display:grid;gap:12px}
+form{margin-top:8px}
+label{font-size:14px;color:var(--dim);display:grid;gap:6px}
+input{font:inherit;color:var(--text);background:#1f2125;border:1px solid var(--line);border-radius:12px;padding:12px 14px;width:100%}
+input:focus{outline:2px solid var(--lime);outline-offset:1px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#1f2125;border-radius:12px;padding:4px;gap:4px}
+.seg button{font:inherit;font-weight:600;border:0;border-radius:9px;padding:10px;background:transparent;color:var(--dim);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--lime);color:#111}
+button.btn{border:0;font:inherit;font-weight:700;cursor:pointer;padding:14px 18px;margin-top:6px}
+button.btn:disabled{opacity:.5}
+.note{font-size:13px;color:var(--faint)}
+.status{padding:14px 16px;border-radius:12px;background:#1f2125;color:var(--dim)}
+.status.ok{background:rgba(196,241,53,.12);color:var(--lime)}
+.status.err{background:rgba(255,90,90,.12);color:#ff8a8a}
+[hidden]{display:none!important}
+</style></head>
+<body><main>
+<header><span class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M8 6.5c0-1.2 1.3-1.9 2.3-1.3l9 5.6c.9.6.9 2 0 2.6l-9 5.6C9.3 19.6 8 18.9 8 17.7z" fill="#c4f135"/></svg>flix<small>IPTV</small></span><nav class="lang"><a data-l="es" href="?lang=es">ES</a><a data-l="en" href="?lang=en">EN</a></nav></header>
+
+<h1 data-t="title">Añadir lista</h1>
+<p class="lead" data-t="lead">Los datos se cifran en este móvil y solo los puede leer la app que enseña el QR. Nadie más los ve, tampoco nosotros.</p>
+
+<div id="noSession" class="card" hidden><p data-t="noSession">Abre Flix IPTV, elige «Añadir con QR desde otro móvil» y escanea el código con la cámara.</p></div>
+<div id="noCrypto" class="card" hidden><p data-t="noCrypto">Este navegador no puede cifrar los datos. Ábrelo con Safari o Chrome actualizados.</p></div>
+
+<form id="f" hidden autocomplete="off">
+  <div class="seg" role="group">
+    <button type="button" data-kind="xtream" aria-pressed="true">Xtream Codes</button>
+    <button type="button" data-kind="m3u" aria-pressed="false" data-t="m3u">Lista M3U</button>
+  </div>
+  <label><span data-t="name">Nombre (opcional)</span><input id="name" maxlength="60"></label>
+  <div id="xt">
+    <label><span data-t="server">Servidor</span><input id="host" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="http://dominio:puerto"></label>
+    <label><span data-t="user">Usuario</span><input id="user" autocapitalize="off" spellcheck="false"></label>
+    <label><span data-t="pass">Contraseña</span><input id="pass" type="password" autocapitalize="off" spellcheck="false"></label>
+  </div>
+  <div id="m3" hidden>
+    <label><span data-t="url">URL de la lista</span><input id="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…/lista.m3u"></label>
+  </div>
+  <button class="btn" id="send" type="submit" data-t="send">Enviar a la app</button>
+  <p class="note" data-t="note">La app comprueba la lista antes de guardarla. No muestra nunca la dirección ni la contraseña.</p>
+</form>
+<p id="status" class="status" hidden></p>
+</main>
+<script>
+(function(){
+  var L = document.documentElement.dataset.lang === 'en' ? 'en' : 'es';
+  var T = {
+    es: { sending:'Cifrando y enviando…', waiting:'Enviado. Esperando a la app…', ok:'¡Listo! La lista ya está en la app.',
+          err:'La app no pudo añadirla: ', timeout:'Enviado, pero la app no ha contestado. Comprueba que sigue enseñando el QR y vuelve a probar.',
+          fail:'No se pudo enviar. Comprueba la conexión y vuelve a probar.', missing:'Rellena los datos de la lista.' },
+    en: { title:'Add playlist', lead:'Your details are encrypted on this phone and only the app showing the QR code can read them. Nobody else sees them, us included.',
+          noSession:'Open Flix IPTV, choose “Add with QR from another phone” and scan the code with your camera.',
+          noCrypto:"This browser can't encrypt the details. Open it in an up-to-date Safari or Chrome.",
+          m3u:'M3U playlist', name:'Name (optional)', server:'Server', user:'Username', pass:'Password', url:'Playlist URL',
+          send:'Send to the app', note:'The app checks the playlist before saving it. It never shows the address or the password.',
+          sending:'Encrypting and sending…', waiting:'Sent. Waiting for the app…', ok:'Done! The playlist is now in the app.',
+          err:"The app couldn't add it: ", timeout:"Sent, but the app hasn't replied. Make sure it's still showing the QR code and try again.",
+          fail:"Couldn't send it. Check your connection and try again.", missing:'Fill in the playlist details.' }
+  };
+  function t(k){ return (T[L] && T[L][k]) || T.es[k] || k; }
+  if (L === 'en') { document.title = 'Flix IPTV · Add playlist';
+    document.querySelectorAll('[data-t]').forEach(function(el){ var v = T.en[el.dataset.t]; if (v) el.textContent = v; }); }
+
+  var RELAY = 'https://ntfy.sh/';
+  var h = new URLSearchParams(location.hash.slice(1));
+  var topic = h.get('t') || '', pub = h.get('k') || '';
+  var $ = function(id){ return document.getElementById(id); };
+  var status = $('status');
+  function show(msg, cls){ status.hidden = false; status.className = 'status' + (cls ? ' ' + cls : ''); status.textContent = msg; }
+
+  if (!/^flix-[A-Za-z0-9_-]{16,40}$/.test(topic) || !/^[A-Za-z0-9_-]{80,100}$/.test(pub)) { $('noSession').hidden = false; return; }
+  if (!(window.crypto && crypto.subtle)) { $('noCrypto').hidden = false; return; }
+  // Que el enlace con la clave no se quede en el historial ni se comparta sin querer
+  history.replaceState(null, '', location.pathname + location.search);
+  $('f').hidden = false;
+
+  var kind = 'xtream';
+  document.querySelectorAll('.seg button').forEach(function(b){
+    b.addEventListener('click', function(){
+      kind = b.dataset.kind;
+      document.querySelectorAll('.seg button').forEach(function(x){ x.setAttribute('aria-pressed', x === b); });
+      $('xt').hidden = kind !== 'xtream'; $('m3').hidden = kind !== 'm3u';
+    });
+  });
+
+  function b64u(buf){ var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]);
+    return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+  function unb64u(s){ s = s.replace(/-/g,'+').replace(/_/g,'/'); while (s.length % 4) s += '=';
+    var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+  var enc = new TextEncoder();
+
+  async function seal(payload){
+    var appKey = await crypto.subtle.importKey('raw', unb64u(pub), { name:'ECDH', namedCurve:'P-256' }, false, []);
+    var eph = await crypto.subtle.generateKey({ name:'ECDH', namedCurve:'P-256' }, true, ['deriveBits']);
+    var bits = await crypto.subtle.deriveBits({ name:'ECDH', public: appKey }, eph.privateKey, 256);
+    var hk = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
+    var key = await crypto.subtle.deriveKey({ name:'HKDF', hash:'SHA-256', salt: enc.encode(topic), info: enc.encode('flix-qr-v1') },
+                                            hk, { name:'AES-GCM', length:256 }, false, ['encrypt']);
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv: iv, additionalData: enc.encode(topic) }, key, enc.encode(JSON.stringify(payload)));
+    var epk = await crypto.subtle.exportKey('raw', eph.publicKey);
+    return JSON.stringify({ v:1, epk: b64u(epk), iv: b64u(iv), ct: b64u(ct) });
+  }
+
+  function waitAck(since){
+    return new Promise(function(resolve){
+      var es, done = false;
+      function end(r){ if (done) return; done = true; if (es) es.close(); clearTimeout(timer); resolve(r); }
+      var timer = setTimeout(function(){ end({ timeout:true }); }, 90000);
+      try { es = new EventSource(RELAY + topic + '/sse?since=' + since); } catch (e) { return end({ timeout:true }); }
+      es.onmessage = function(ev){
+        try { var m = JSON.parse(ev.data).message || ''; } catch (e) { return; }
+        if (m === 'ack:ok') end({ ok:true });
+        else if (m.indexOf('ack:err:') === 0) end({ err: m.slice(8) });
+      };
+    });
+  }
+
+  $('f').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var p = { type: kind, name: $('name').value.trim() };
+    if (kind === 'xtream') { p.host = $('host').value.trim(); p.user = $('user').value.trim(); p.pass = $('pass').value;
+      if (!p.host || !p.user || !p.pass) return show(t('missing'), 'err'); }
+    else { p.url = $('url').value.trim(); if (!p.url) return show(t('missing'), 'err'); }
+    $('send').disabled = true; show(t('sending'));
+    try {
+      var body = await seal(p);
+      var since = Math.floor(Date.now() / 1000) - 5;
+      var r = await fetch(RELAY + topic, { method:'POST', body: body });
+      if (!r.ok) throw new Error('relay ' + r.status);
+      $('pass').value = '';
+      show(t('waiting'));
+      var a = await waitAck(since);
+      if (a.ok) { show(t('ok'), 'ok'); $('f').hidden = true; }
+      else if (a.err) { show(t('err') + a.err, 'err'); $('send').disabled = false; }
+      else { show(t('timeout'), 'err'); $('send').disabled = false; }
+    } catch (err) { show(t('fail'), 'err'); $('send').disabled = false; }
+  });
+})();
+</script>
+</body></html>
