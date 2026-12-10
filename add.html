@@ -22,18 +22,18 @@ button.btn:disabled{opacity:.5}
 <body><main>
 <header><span class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M8 6.5c0-1.2 1.3-1.9 2.3-1.3l9 5.6c.9.6.9 2 0 2.6l-9 5.6C9.3 19.6 8 18.9 8 17.7z" fill="#c4f135"/></svg>flix<small>IPTV</small></span><nav class="lang"><a data-l="es" href="?lang=es">ES</a><a data-l="en" href="?lang=en">EN</a></nav></header>
 
-<h1 data-t="title">Añadir lista</h1>
-<p class="lead" data-t="lead">Los datos se cifran en este móvil y solo los puede leer la app que enseña el QR. Nadie más los ve, tampoco nosotros.</p>
+<h1 data-t="title">Añadir una lista a otro dispositivo</h1>
+<p class="lead" data-t="lead">Para dueños de listas: escribe el código que te ha pasado el usuario, mete su lista y, si quieres, un PIN. Los datos se cifran en este navegador y solo los puede leer ese dispositivo.</p>
 
-<div id="noSession" class="card" hidden><p data-t="noSession">Abre Flix IPTV, elige «Añadir con QR desde otro móvil» y escanea el código con la cámara.</p></div>
 <div id="noCrypto" class="card" hidden><p data-t="noCrypto">Este navegador no puede cifrar los datos. Ábrelo con Safari o Chrome actualizados.</p></div>
 
-<form id="f" hidden autocomplete="off">
+<form id="f" autocomplete="off">
+  <label><span data-t="code">Código del dispositivo</span><input id="code" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="23" style="font-family:ui-monospace,Menlo,monospace;letter-spacing:.06em"></label>
   <div class="seg" role="group">
     <button type="button" data-kind="xtream" aria-pressed="true">Xtream Codes</button>
     <button type="button" data-kind="m3u" aria-pressed="false" data-t="m3u">Lista M3U</button>
   </div>
-  <label><span data-t="name">Nombre (opcional)</span><input id="name" maxlength="60"></label>
+  <label><span data-t="name">Nombre de la lista (lo verá el usuario)</span><input id="name" maxlength="60"></label>
   <div id="xt">
     <label><span data-t="server">Servidor</span><input id="host" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="http://dominio:puerto"></label>
     <label><span data-t="user">Usuario</span><input id="user" autocapitalize="off" spellcheck="false"></label>
@@ -42,8 +42,10 @@ button.btn:disabled{opacity:.5}
   <div id="m3" hidden>
     <label><span data-t="url">URL de la lista</span><input id="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://…/lista.m3u"></label>
   </div>
-  <button class="btn" id="send" type="submit" data-t="send">Enviar a la app</button>
-  <p class="note" data-t="note">La app comprueba la lista antes de guardarla. No muestra nunca la dirección ni la contraseña.</p>
+  <label><span data-t="pin">PIN del dueño (opcional, 4 a 8 cifras)</span><input id="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8"></label>
+  <p class="note" data-t="pinNote">Con PIN, el usuario puede ver la lista y cambiar entre sus listas, pero no borrarla ni sustituirla sin el PIN. Guárdalo: no se puede recuperar.</p>
+  <button class="btn" id="send" type="submit" data-t="send">Enviar al dispositivo</button>
+  <p class="note" data-t="note">La app pide al usuario que acepte la lista y la comprueba antes de guardarla. Nunca enseña la dirección ni la contraseña. Si la app está cerrada, la lista llega cuando la abran en las 12 horas siguientes.</p>
 </form>
 <p id="status" class="status" hidden></p>
 </main>
@@ -51,34 +53,41 @@ button.btn:disabled{opacity:.5}
 (function(){
   var L = document.documentElement.dataset.lang === 'en' ? 'en' : 'es';
   var T = {
-    es: { sending:'Cifrando y enviando…', waiting:'Enviado. Esperando a la app…', ok:'¡Listo! La lista ya está en la app.',
-          err:'La app no pudo añadirla: ', timeout:'Enviado, pero la app no ha contestado. Comprueba que sigue enseñando el QR y vuelve a probar.',
-          fail:'No se pudo enviar. Comprueba la conexión y vuelve a probar.', missing:'Rellena los datos de la lista.' },
-    en: { title:'Add playlist', lead:'Your details are encrypted on this phone and only the app showing the QR code can read them. Nobody else sees them, us included.',
-          noSession:'Open Flix IPTV, choose “Add with QR from another phone” and scan the code with your camera.',
+    es: { sending:'Cifrando y enviando…', waiting:'Enviada. Esperando a que el usuario la acepte…', ok:'¡Listo! El usuario ha añadido la lista.',
+          rejected:'El usuario ha rechazado la lista.', err:'La app no pudo añadirla: ',
+          pending:'Enviada. Aparecerá en el dispositivo cuando abran Flix IPTV (en las próximas 12 horas).',
+          fail:'No se pudo enviar. Comprueba la conexión y vuelve a probar.', missing:'Rellena los datos de la lista.',
+          badCode:'El código tiene 16 letras y números (por ejemplo 7K2P-9QHM-4TXD-WB3R).', badPin:'El PIN tiene que tener de 4 a 8 cifras.' },
+    en: { title:'Add a playlist to another device', lead:'For playlist owners: type the code the user gave you, enter their playlist and, if you like, a PIN. The details are encrypted in this browser and only that device can read them.',
           noCrypto:"This browser can't encrypt the details. Open it in an up-to-date Safari or Chrome.",
-          m3u:'M3U playlist', name:'Name (optional)', server:'Server', user:'Username', pass:'Password', url:'Playlist URL',
-          send:'Send to the app', note:'The app checks the playlist before saving it. It never shows the address or the password.',
-          sending:'Encrypting and sending…', waiting:'Sent. Waiting for the app…', ok:'Done! The playlist is now in the app.',
-          err:"The app couldn't add it: ", timeout:"Sent, but the app hasn't replied. Make sure it's still showing the QR code and try again.",
-          fail:"Couldn't send it. Check your connection and try again.", missing:'Fill in the playlist details.' }
+          code:'Device code', m3u:'M3U playlist', name:'Playlist name (the user will see it)', server:'Server', user:'Username', pass:'Password', url:'Playlist URL',
+          pin:"Owner PIN (optional, 4 to 8 digits)", pinNote:"With a PIN, the user can watch the playlist and switch between their playlists, but can't delete or replace it without the PIN. Keep it safe: it can't be recovered.",
+          send:'Send to the device', note:'The app asks the user to accept the playlist and checks it before saving. It never shows the address or the password. If the app is closed, the playlist arrives when it is opened within the next 12 hours.',
+          sending:'Encrypting and sending…', waiting:'Sent. Waiting for the user to accept it…', ok:'Done! The user has added the playlist.',
+          rejected:'The user declined the playlist.', err:"The app couldn't add it: ",
+          pending:'Sent. It will appear on the device when Flix IPTV is opened (within the next 12 hours).',
+          fail:"Couldn't send it. Check your connection and try again.", missing:'Fill in the playlist details.',
+          badCode:'The code has 16 letters and numbers (for example 7K2P-9QHM-4TXD-WB3R).', badPin:'The PIN must be 4 to 8 digits.' }
   };
   function t(k){ return (T[L] && T[L][k]) || T.es[k] || k; }
   if (L === 'en') { document.title = 'Flix IPTV · Add playlist';
     document.querySelectorAll('[data-t]').forEach(function(el){ var v = T.en[el.dataset.t]; if (v) el.textContent = v; }); }
 
   var RELAY = 'https://ntfy.sh/';
-  var h = new URLSearchParams(location.hash.slice(1));
-  var topic = h.get('t') || '', pub = h.get('k') || '';
   var $ = function(id){ return document.getElementById(id); };
   var status = $('status');
   function show(msg, cls){ status.hidden = false; status.className = 'status' + (cls ? ' ' + cls : ''); status.textContent = msg; }
+  if (!(window.crypto && crypto.subtle)) { $('noCrypto').hidden = false; $('f').hidden = true; return; }
 
-  if (!/^flix-[A-Za-z0-9_-]{16,40}$/.test(topic) || !/^[A-Za-z0-9_-]{80,100}$/.test(pub)) { $('noSession').hidden = false; return; }
-  if (!(window.crypto && crypto.subtle)) { $('noCrypto').hidden = false; return; }
-  // Que el enlace con la clave no se quede en el historial ni se comparta sin querer
-  history.replaceState(null, '', location.pathname + location.search);
-  $('f').hidden = false;
+  // Mismo alfabeto que la app: sin I, L, O, U (se leen como 1, 1, 0)
+  var ALPHA = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  function normalize(s){ return s.toUpperCase().replace(/O/g,'0').replace(/[IL]/g,'1').split('').filter(function(c){ return ALPHA.indexOf(c) >= 0; }).join(''); }
+  function format(s){ return (normalize(s).match(/.{1,4}/g) || []).join('-'); }
+
+  var h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('d')) { $('code').value = format(h.get('d')); history.replaceState(null, '', location.pathname + location.search); }
+  $('code').addEventListener('blur', function(){ this.value = format(this.value); });
+  $('pin').addEventListener('input', function(){ this.value = this.value.replace(/\D/g,'').slice(0, 8); });
 
   var kind = 'xtream';
   document.querySelectorAll('.seg button').forEach(function(b){
@@ -91,32 +100,34 @@ button.btn:disabled{opacity:.5}
 
   function b64u(buf){ var s = '', a = new Uint8Array(buf); for (var i = 0; i < a.length; i++) s += String.fromCharCode(a[i]);
     return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
-  function unb64u(s){ s = s.replace(/-/g,'+').replace(/_/g,'/'); while (s.length % 4) s += '=';
-    var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
   var enc = new TextEncoder();
 
-  async function seal(payload){
-    var appKey = await crypto.subtle.importKey('raw', unb64u(pub), { name:'ECDH', namedCurve:'P-256' }, false, []);
-    var eph = await crypto.subtle.generateKey({ name:'ECDH', namedCurve:'P-256' }, true, ['deriveBits']);
-    var bits = await crypto.subtle.deriveBits({ name:'ECDH', public: appKey }, eph.privateKey, 256);
-    var hk = await crypto.subtle.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
-    var key = await crypto.subtle.deriveKey({ name:'HKDF', hash:'SHA-256', salt: enc.encode(topic), info: enc.encode('flix-qr-v1') },
-                                            hk, { name:'AES-GCM', length:256 }, false, ['encrypt']);
-    var iv = crypto.getRandomValues(new Uint8Array(12));
-    var ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv: iv, additionalData: enc.encode(topic) }, key, enc.encode(JSON.stringify(payload)));
-    var epk = await crypto.subtle.exportKey('raw', eph.publicKey);
-    return JSON.stringify({ v:1, epk: b64u(epk), iv: b64u(iv), ct: b64u(ct) });
+  // Igual que DeviceLink.swift: HKDF-SHA256(código, sal "flix-device-v1")
+  async function derive(code){
+    var ikm = await crypto.subtle.importKey('raw', enc.encode(code), 'HKDF', false, ['deriveBits', 'deriveKey']);
+    var salt = enc.encode('flix-device-v1');
+    var tbits = await crypto.subtle.deriveBits({ name:'HKDF', hash:'SHA-256', salt: salt, info: enc.encode('topic') }, ikm, 144);
+    var key = await crypto.subtle.deriveKey({ name:'HKDF', hash:'SHA-256', salt: salt, info: enc.encode('key') }, ikm,
+                                            { name:'AES-GCM', length:256 }, false, ['encrypt']);
+    return { topic: 'flixd-' + b64u(tbits), key: key };
   }
 
-  function waitAck(since){
+  async function seal(k, payload){
+    var iv = crypto.getRandomValues(new Uint8Array(12));
+    var ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv: iv, additionalData: enc.encode(k.topic) }, k.key, enc.encode(JSON.stringify(payload)));
+    return JSON.stringify({ v:2, iv: b64u(iv), ct: b64u(ct) });
+  }
+
+  function waitAck(topic, since){
     return new Promise(function(resolve){
       var es, done = false;
       function end(r){ if (done) return; done = true; if (es) es.close(); clearTimeout(timer); resolve(r); }
-      var timer = setTimeout(function(){ end({ timeout:true }); }, 90000);
-      try { es = new EventSource(RELAY + topic + '/sse?since=' + since); } catch (e) { return end({ timeout:true }); }
+      var timer = setTimeout(function(){ end({ pending:true }); }, 120000);
+      try { es = new EventSource(RELAY + topic + '/sse?since=' + since); } catch (e) { return end({ pending:true }); }
       es.onmessage = function(ev){
         try { var m = JSON.parse(ev.data).message || ''; } catch (e) { return; }
         if (m === 'ack:ok') end({ ok:true });
+        else if (m === 'ack:rejected') end({ rejected:true });
         else if (m.indexOf('ack:err:') === 0) end({ err: m.slice(8) });
       };
     });
@@ -124,22 +135,30 @@ button.btn:disabled{opacity:.5}
 
   $('f').addEventListener('submit', async function(e){
     e.preventDefault();
+    var code = normalize($('code').value);
+    if (code.length !== 16) return show(t('badCode'), 'err');
+    var pin = $('pin').value;
+    if (pin && !/^[0-9]{4,8}$/.test(pin)) return show(t('badPin'), 'err');
     var p = { type: kind, name: $('name').value.trim() };
+    if (pin) p.pin = pin;
     if (kind === 'xtream') { p.host = $('host').value.trim(); p.user = $('user').value.trim(); p.pass = $('pass').value;
       if (!p.host || !p.user || !p.pass) return show(t('missing'), 'err'); }
     else { p.url = $('url').value.trim(); if (!p.url) return show(t('missing'), 'err'); }
     $('send').disabled = true; show(t('sending'));
     try {
-      var body = await seal(p);
+      var k = await derive(code);
+      var body = await seal(k, p);
       var since = Math.floor(Date.now() / 1000) - 5;
-      var r = await fetch(RELAY + topic, { method:'POST', body: body });
+      var r = await fetch(RELAY + k.topic, { method:'POST', body: body });
       if (!r.ok) throw new Error('relay ' + r.status);
-      $('pass').value = '';
+      $('pass').value = ''; $('pin').value = '';
       show(t('waiting'));
-      var a = await waitAck(since);
-      if (a.ok) { show(t('ok'), 'ok'); $('f').hidden = true; }
-      else if (a.err) { show(t('err') + a.err, 'err'); $('send').disabled = false; }
-      else { show(t('timeout'), 'err'); $('send').disabled = false; }
+      var a = await waitAck(k.topic, since);
+      if (a.ok) show(t('ok'), 'ok');
+      else if (a.rejected) show(t('rejected'), 'err');
+      else if (a.err) show(t('err') + a.err, 'err');
+      else show(t('pending'), 'ok');
+      $('send').disabled = false;
     } catch (err) { show(t('fail'), 'err'); $('send').disabled = false; }
   });
 })();
