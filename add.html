@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer"><meta name="robots" content="noindex">
-<title>Flix IPTV · Añadir lista</title><link rel="stylesheet" href="style.css"><script src="lang.js"></script>
+<title>Barpes · Añadir lista</title><link rel="stylesheet" href="style.css"><script src="lang.js"></script>
 <style>
 form,#xt,#m3{display:grid;gap:12px}
 form{margin-top:8px}
@@ -20,7 +20,7 @@ button.btn:disabled{opacity:.5}
 [hidden]{display:none!important}
 </style></head>
 <body><main>
-<header><span class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M8 6.5c0-1.2 1.3-1.9 2.3-1.3l9 5.6c.9.6.9 2 0 2.6l-9 5.6C9.3 19.6 8 18.9 8 17.7z" fill="#c4f135"/></svg>flix<small>IPTV</small></span><nav class="lang"><a data-l="es" href="?lang=es">ES</a><a data-l="en" href="?lang=en">EN</a></nav></header>
+<header><span class="brand"><svg width="26" height="26" viewBox="0 0 700 710" aria-hidden="true"><g fill="#c4f135"><path fill-rule="evenodd" d="M352 170a270 270 0 1 1 0 540a270 270 0 1 1 0-540zM352 286a154 154 0 1 0 0 308a154 154 0 1 0 0-308z"/><path d="M82 440V58a58 58 0 0 1 116 0V440z"/><path d="M444 440L324 509V371z" stroke="#c4f135" stroke-width="26" stroke-linejoin="round"/></g></svg><span>barpes<span style="color:#c4f135">.</span></span></span><nav class="lang"><a data-l="es" href="?lang=es">ES</a><a data-l="en" href="?lang=en">EN</a></nav></header>
 
 <h1 data-t="title">Añadir una lista a otro dispositivo</h1>
 <p class="lead" data-t="lead">Para dueños de listas: escribe el código que te ha pasado el usuario, mete su lista y, si quieres, un PIN. Los datos se cifran en este navegador y solo los puede leer ese dispositivo.</p>
@@ -55,7 +55,7 @@ button.btn:disabled{opacity:.5}
   var T = {
     es: { sending:'Cifrando y enviando…', waiting:'Enviada. Esperando a que el usuario la acepte…', ok:'¡Listo! El usuario ha añadido la lista.',
           rejected:'El usuario ha rechazado la lista.', err:'La app no pudo añadirla: ',
-          pending:'Enviada. Aparecerá en el dispositivo cuando abran Flix IPTV (en las próximas 12 horas).',
+          pending:'Enviada. Aparecerá en el dispositivo cuando abran Barpes (en las próximas 12 horas).',
           fail:'No se pudo enviar. Comprueba la conexión y vuelve a probar.', missing:'Rellena los datos de la lista.',
           badCode:'El código tiene 16 letras y números (por ejemplo 7K2P-9QHM-4TXD-WB3R).', badPin:'El PIN tiene que tener de 4 a 8 cifras.' },
     en: { title:'Add a playlist to another device', lead:'For playlist owners: type the code the user gave you, enter their playlist and, if you like, a PIN. The details are encrypted in this browser and only that device can read them.',
@@ -65,12 +65,12 @@ button.btn:disabled{opacity:.5}
           send:'Send to the device', note:'The app asks the user to accept the playlist and checks it before saving. It never shows the address or the password. If the app is closed, the playlist arrives when it is opened within the next 12 hours.',
           sending:'Encrypting and sending…', waiting:'Sent. Waiting for the user to accept it…', ok:'Done! The user has added the playlist.',
           rejected:'The user declined the playlist.', err:"The app couldn't add it: ",
-          pending:'Sent. It will appear on the device when Flix IPTV is opened (within the next 12 hours).',
+          pending:'Sent. It will appear on the device when Barpes is opened (within the next 12 hours).',
           fail:"Couldn't send it. Check your connection and try again.", missing:'Fill in the playlist details.',
           badCode:'The code has 16 letters and numbers (for example 7K2P-9QHM-4TXD-WB3R).', badPin:'The PIN must be 4 to 8 digits.' }
   };
   function t(k){ return (T[L] && T[L][k]) || T.es[k] || k; }
-  if (L === 'en') { document.title = 'Flix IPTV · Add playlist';
+  if (L === 'en') { document.title = 'Barpes · Add playlist';
     document.querySelectorAll('[data-t]').forEach(function(el){ var v = T.en[el.dataset.t]; if (v) el.textContent = v; }); }
 
   var RELAY = 'https://ntfy.sh/';
